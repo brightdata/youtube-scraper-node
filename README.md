@@ -309,6 +309,7 @@ The limit is the `num_of_comments` input: 3 asked, 3 returned, in 43 seconds.
 import { channels } from "@brightdata/youtube-scraper-node";
 
 const [channel] = await channels("https://www.youtube.com/@NASA/about");
+if (channel.error) throw new Error(channel.error); // YouTube sometimes rate-limits a run; try again later
 console.log(channel.name, channel.handle);
 console.log(channel.subscribers, "subscribers,", channel.videos_count, "videos,", channel.views, "views");
 ```
@@ -326,6 +327,10 @@ The fastest call: 12 seconds.
 import { channelsSearch } from "@brightdata/youtube-scraper-node";
 
 for (const channel of await channelsSearch("home cooking", { limit: 2 })) {
+  if (channel.error) {
+    console.log("error row:", channel.error);
+    continue;
+  }
   console.log(channel.subscribers, channel.name, channel.url);
 }
 ```
@@ -418,7 +423,8 @@ while (!["ready", "failed"].includes((state = await status(snapshot)))) {
   await new Promise((done) => setTimeout(done, 10_000));
 }
 console.log("status:", state);
-console.log("fetched:", (await fetchSnapshot(snapshot))[0].name);
+const [row] = await fetchSnapshot(snapshot);
+console.log("fetched:", row.name ?? row.error);
 ```
 
 ```
