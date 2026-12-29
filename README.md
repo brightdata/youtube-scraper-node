@@ -309,6 +309,7 @@ The limit is the `num_of_comments` input: 3 asked, 3 returned, in 43 seconds.
 import { channels } from "@brightdata/youtube-scraper";
 
 const [channel] = await channels("https://www.youtube.com/@NASA/about");
+if (channel.error) throw new Error(channel.error); // YouTube sometimes rate-limits a run; try again later
 console.log(channel.name, channel.handle);
 console.log(channel.subscribers, "subscribers,", channel.videos_count, "videos,", channel.views, "views");
 ```
@@ -326,6 +327,10 @@ The fastest call: 12 seconds.
 import { channelsSearch } from "@brightdata/youtube-scraper";
 
 for (const channel of await channelsSearch("home cooking", { limit: 2 })) {
+  if (channel.error) {
+    console.log("error row:", channel.error);
+    continue;
+  }
   console.log(channel.subscribers, channel.name, channel.url);
 }
 ```
@@ -342,6 +347,10 @@ import { podcast } from "@brightdata/youtube-scraper";
 
 const playlist = "https://www.youtube.com/playlist?list=PLbnMTcZEga8QCKJvxsJVQV4uHD6bENdnP";
 for (const episode of await podcast(playlist, { limit: 2 })) {
+  if (episode.error) {
+    console.log("error row:", episode.error);
+    continue;
+  }
   console.log(episode.date_posted.slice(0, 10), episode.views, "|", episode.title.slice(0, 60));
 }
 ```
@@ -360,6 +369,10 @@ method for this one.
 import { explore } from "@brightdata/youtube-scraper";
 
 for (const video of await explore("https://www.youtube.com/gaming/games", { limit: 2 })) {
+  if (video.error) {
+    console.log("error row:", video.error);
+    continue;
+  }
   console.log(video.live_status, video.views, "|", video.title.slice(0, 50));
 }
 ```
@@ -410,7 +423,8 @@ while (!["ready", "failed"].includes((state = await status(snapshot)))) {
   await new Promise((done) => setTimeout(done, 10_000));
 }
 console.log("status:", state);
-console.log("fetched:", (await fetchSnapshot(snapshot))[0].name);
+const [row] = await fetchSnapshot(snapshot);
+console.log("fetched:", row.name ?? row.error);
 ```
 
 ```
